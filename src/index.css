@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    height: 100%;
+    overflow: hidden;
+    background-color: #eed9b5;
+  }
+
+  body {
+    margin: 0;
+    height: 100%;
+    min-width: 320px;
+    overflow: hidden;
+    background-color: #eed9b5;
+    color: #191b1c;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  ::selection {
+    background: rgba(204, 144, 46, 0.34);
+    color: #120d06;
+  }
+}
+
+@layer components {
+  .parchment-texture {
+    background-color: #eed9b5;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.46) 0 0.8px, transparent 1.2px),
+      radial-gradient(circle at 76% 64%, rgba(111, 14, 15, 0.055) 0 0.7px, transparent 1.1px),
+      linear-gradient(
+        118deg,
+        rgba(204, 144, 46, 0.07) 0%,
+        transparent 32%,
+        rgba(172, 28, 29, 0.035) 72%,
+        transparent 100%
+      );
+    background-size: 17px 17px, 23px 23px, 100% 100%;
+  }
+
+  .panel-parchment {
+    background-color: #faf3e6;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(249, 180, 73, 0.13), transparent 56%),
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        transparent 42%,
+        rgba(204, 144, 46, 0.06) 100%
+      );
+  }
+
+  .card-scales::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.9;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(249, 180, 73, 0.12) 0 1px, transparent 2px),
+      radial-gradient(ellipse at 50% 100%, rgba(56, 4, 4, 0.22) 0 32%, transparent 72%),
+      radial-gradient(circle at 50% 0, transparent 10px, rgba(249, 180, 73, 0.05) 11px, transparent 12px);
+    background-size: 22px 18px, 100% 100%, 30px 22px;
+  }
+
+  .text-glow-gold {
+    text-shadow:
+      0 1px 0 rgba(255, 243, 210, 0.25),
+      0 0 28px rgba(249, 180, 73, 0.36),
+      0 14px 32px rgba(56, 4, 4, 0.52);
+  }
+
+  .keycap {
+    display: inline-flex;
+    height: 1.15rem;
+    min-width: 1.35rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.28rem;
+    border: 1px solid rgba(25, 27, 28, 0.16);
+    background: rgba(255, 255, 255, 0.56);
+    padding: 0 0.28rem;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #595f61;
+    box-shadow: 0 1px 0 rgba(25, 27, 28, 0.08);
+  }
+
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(172, 28, 29, 0.4) rgba(250, 243, 230, 0.5);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(250, 243, 230, 0.55);
+    border-radius: 999px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(172, 28, 29, 0.38);
+    border-radius: 999px;
+    border: 2px solid rgba(250, 243, 230, 0.55);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(172, 28, 29, 0.58);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
