@@ -116,15 +116,7 @@ export function Stage({
         )}
       </div>
 
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute inset-0 z-0 rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(18,13,6,0.16)_0%,rgba(18,13,6,0.5)_72%,rgba(18,13,6,0.7)_100%)] transition-opacity duration-700',
-            isBusy ? 'opacity-100' : 'opacity-0',
-          )}
-        />
-
+      <div className="relative flex min-h-0 flex-1 items-center justify-center">
         <div
           className="relative z-10 grid h-full w-full gap-2.5 sm:gap-3.5 xl:gap-5"
           style={{
@@ -134,7 +126,12 @@ export function Stage({
           }}
         >
           {remaining.map((id, index) => (
-            <div key={id} className="min-h-0" style={layout.itemStyle?.(index)}>
+            <div
+              key={id}
+              className="min-h-0"
+              style={layout.itemStyle?.(index)}
+              data-active-card={activeId === id ? 'true' : undefined}
+            >
               <MotionCard
                 number={id}
                 active={activeId === id}
@@ -147,13 +144,20 @@ export function Stage({
         </div>
       </div>
 
-      <StageControls
-        canStart={canStart}
-        canReset={canReset}
-        isBusy={isBusy}
-        onStart={onStart}
-        onReset={onReset}
-      />
+      <div
+        className={cn(
+          'transition-opacity duration-300',
+          spotlightActive && 'pointer-events-none opacity-0',
+        )}
+      >
+        <StageControls
+          canStart={canStart}
+          canReset={canReset}
+          isBusy={isBusy}
+          onStart={onStart}
+          onReset={onReset}
+        />
+      </div>
     </section>
   );
 }

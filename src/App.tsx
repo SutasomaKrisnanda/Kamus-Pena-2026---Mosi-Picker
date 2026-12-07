@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { CompletionPanel } from './components/CompletionPanel';
 import { ConfirmResetModal } from './components/ConfirmResetModal';
+import { DrawEffects } from './components/DrawEffects';
 import { EditMotionsModal } from './components/EditMotionsModal';
 import { FooterBar } from './components/FooterBar';
 import { Ornaments } from './components/Ornaments';
@@ -10,12 +11,14 @@ import { WinnerOverlay } from './components/WinnerOverlay';
 import { useDrawEngine } from './hooks/useDrawEngine';
 import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { cn } from './utils/cn';
 
 export default function App() {
   const engine = useDrawEngine();
   const { isFullscreen, toggleFullscreen } = useFullscreen();
   const [editOpen, setEditOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const spotlightActive = engine.phase === 'spinning' || engine.phase === 'winnerFlash';
 
   const closeModals = useCallback(() => {
     setEditOpen(false);
@@ -62,7 +65,12 @@ export default function App() {
         onToggleFullscreen={() => void toggleFullscreen()}
       />
 
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-0.5 pt-1.5 sm:px-4 xl:px-7">
+      <main
+        className={cn(
+          'relative flex min-h-0 flex-1 flex-col px-3 pb-0.5 pt-1.5 sm:px-4 xl:px-7',
+          spotlightActive ? 'z-50' : 'z-10',
+        )}
+      >
         {engine.phase === 'complete' ? (
           <CompletionPanel history={engine.history} onRestart={engine.resetDraw} />
         ) : (
@@ -81,6 +89,8 @@ export default function App() {
       </main>
 
       <FooterBar phase={engine.phase} />
+
+      <DrawEffects active={spotlightActive} activeId={engine.activeId} />
 
       {engine.phase === 'reveal' && engine.winnerId !== null && (
         <WinnerOverlay

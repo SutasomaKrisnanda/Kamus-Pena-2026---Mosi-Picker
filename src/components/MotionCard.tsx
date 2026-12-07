@@ -1,7 +1,6 @@
 import { Sparkles } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { padNumber } from '../utils/format';
-import { SpotlightBeam } from './SpotlightBeam';
 
 type MotionCardProps = {
   number: number;
@@ -20,8 +19,6 @@ export function MotionCard({ number, active, dimmed, winnerFlash, solo }: Motion
         active && 'z-20 scale-[1.035]',
       )}
     >
-      {active && <SpotlightBeam />}
-
       <article
         aria-label={`Kotak ${number} mosi`}
         className={cn(
