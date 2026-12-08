@@ -7,7 +7,9 @@ import { EditMotionsModal } from './components/EditMotionsModal';
 import { FooterBar } from './components/FooterBar';
 import { Ornaments } from './components/Ornaments';
 import { Stage } from './components/Stage';
+import { TurnTimerOverlay } from './components/TurnTimerOverlay';
 import { WinnerOverlay } from './components/WinnerOverlay';
+import { CANDIDATE_TURN_SECONDS } from './data/segment3';
 import { useDrawEngine } from './hooks/useDrawEngine';
 import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -19,6 +21,10 @@ export default function App() {
   const [editOpen, setEditOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const spotlightActive = engine.phase === 'spinning' || engine.phase === 'winnerFlash';
+  const timerActive = engine.phase === 'turn1' || engine.phase === 'turn2';
+  const turnPosition: 1 | 2 | null =
+    engine.phase === 'turn1' ? 1 : engine.phase === 'turn2' ? 2 : null;
+  const activeCandidate = turnPosition === null ? null : engine.turnOrder[turnPosition - 1];
 
   const closeModals = useCallback(() => {
     setEditOpen(false);
@@ -47,7 +53,7 @@ export default function App() {
     canFinish: engine.phase === 'reveal' && engine.revealReady && !engine.isClosing,
     modalOpen: editOpen || resetOpen,
     onStart: engine.startDraw,
-    onFinish: engine.finishRound,
+    onFinish: engine.beginTurns,
     onEscape: closeModals,
   });
 
@@ -99,7 +105,25 @@ export default function App() {
           stage={engine.revealStage}
           ready={engine.revealReady}
           closing={engine.isClosing}
-          onFinish={engine.finishRound}
+          roundNumber={engine.roundNumber}
+          turnOrder={engine.turnOrder}
+          onStartTurns={engine.beginTurns}
+        />
+      )}
+
+      {timerActive && engine.winnerId !== null && turnPosition !== null && activeCandidate !== null && (
+        <TurnTimerOverlay
+          key={`${engine.roundNumber}-${engine.phase}`}
+          roundNumber={engine.roundNumber}
+          motionId={engine.winnerId}
+          motionText={engine.selectedMotion?.text ?? ''}
+          candidate={activeCandidate}
+          turnPosition={turnPosition}
+          durationSeconds={CANDIDATE_TURN_SECONDS}
+          closing={engine.isClosing}
+          onNext={engine.nextTurn}
+          onPrev={engine.previousTurn}
+          onBack={engine.backToModerator}
         />
       )}
 

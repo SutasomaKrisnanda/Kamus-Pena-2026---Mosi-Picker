@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
-import type { RevealStage } from '../types';
+import { ShieldCheck, Sparkles, Timer } from 'lucide-react';
+import type { CandidateId, RevealStage } from '../types';
 import { cn } from '../utils/cn';
 import { padNumber } from '../utils/format';
 
@@ -10,7 +10,9 @@ type WinnerOverlayProps = {
   stage: RevealStage;
   ready: boolean;
   closing: boolean;
-  onFinish: () => void;
+  roundNumber: number;
+  turnOrder: readonly [CandidateId, CandidateId];
+  onStartTurns: () => void;
 };
 
 function getMotionTextClass(text: string): string {
@@ -32,7 +34,9 @@ export function WinnerOverlay({
   stage,
   ready,
   closing,
-  onFinish,
+  roundNumber,
+  turnOrder,
+  onStartTurns,
 }: WinnerOverlayProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -136,7 +140,7 @@ export function WinnerOverlay({
                       MOSI DEBAT
                     </p>
                     <p className="mt-1 text-[8px] font-extrabold uppercase tracking-[0.18em] text-ink-muted sm:text-[10px]">
-                      Debat Calon Ketua Hermestha 2026
+                      Debat Calon Ketua Hermestha 2026 · Mosi ke-{padNumber(roundNumber)}
                     </p>
                   </div>
                 </div>
@@ -159,27 +163,36 @@ export function WinnerOverlay({
               </div>
 
               <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-gold/35 pt-3 sm:pt-4">
-                <p className="hidden text-[10px] font-medium leading-relaxed text-ink-muted/80 sm:block sm:text-xs">
-                  Mosi ini akan dihapus dari papan setelah dilanjutkan.
-                </p>
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-crimson-dark sm:text-xs">
+                    Moderator membacakan mosi terlebih dahulu
+                  </p>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-muted/80 sm:text-[10px]">
+                    Giliran 1: Calon {turnOrder[0]}
+                    <span className="mx-1.5 text-gold-dark">→</span>
+                    Giliran 2: Calon {turnOrder[1]}
+                    <span className="mx-1.5 text-gold-dark">·</span>
+                    Mosi dihapus setelah kedua giliran selesai.
+                  </p>
+                </div>
 
-                <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-                  <kbd className="keycap hidden sm:inline-flex">Enter</kbd>
+                <div className="ml-auto flex w-full items-center justify-end gap-2 sm:w-auto">
+                  <kbd className="keycap hidden sm:inline-flex [@media(max-height:600px)]:hidden">Enter</kbd>
                   <button
                     ref={buttonRef}
                     type="button"
-                    onClick={onFinish}
+                    onClick={onStartTurns}
                     disabled={!ready || closing}
                     className={cn(
-                      'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border-2 px-5 font-display text-lg tracking-[0.1em] transition sm:w-auto sm:min-w-[270px] sm:px-7 sm:text-xl',
+                      'inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border-2 px-5 font-display text-lg tracking-[0.1em] transition sm:w-auto sm:min-w-[285px] sm:px-7 sm:text-xl',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-parchment-light',
                       ready && !closing
                         ? 'border-gold-light/80 bg-[linear-gradient(135deg,#C12729,#AC1C1D_48%,#6F0E0F)] text-parchment-light shadow-crimson-glow hover:-translate-y-0.5 hover:border-gold-light hover:shadow-gold-glow'
                         : 'cursor-wait border-gold/25 bg-crimson-dark/45 text-parchment-light/55',
                     )}
                   >
-                    {ready ? 'SELESAI DEBAT & LANJUT' : 'MEMBUKA MOSI...'}
-                    <ArrowRight size={18} />
+                    {ready ? `MULAI TIMER CALON ${turnOrder[0]}` : 'MEMBUKA MOSI...'}
+                    <Timer size={18} />
                   </button>
                 </div>
               </div>

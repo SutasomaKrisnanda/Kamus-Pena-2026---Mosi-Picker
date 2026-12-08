@@ -6,10 +6,19 @@ type BrandImageProps = {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  heightMultiplier?: number;
 };
 
-export function BrandImage({ src, alt, className, fallbackLabel }: BrandImageProps) {
+export function BrandImage({
+  src,
+  alt,
+  className,
+  fallbackLabel,
+  heightMultiplier = 1,
+}: BrandImageProps) {
   const [failed, setFailed] = useState(false);
+  const opticalHeightStyle =
+    heightMultiplier !== 1 ? { height: `calc(var(--logo-h, 1.5rem) * ${heightMultiplier})` } : undefined;
 
   if (failed) {
     if (!fallbackLabel) {
@@ -20,6 +29,7 @@ export function BrandImage({ src, alt, className, fallbackLabel }: BrandImagePro
       <span
         role="img"
         aria-label={alt}
+        style={opticalHeightStyle}
         className={cn(
           'inline-flex items-center justify-center rounded border border-crimson/20 bg-crimson/5 font-display text-[9px] tracking-wider text-crimson/75',
           className,
@@ -35,6 +45,7 @@ export function BrandImage({ src, alt, className, fallbackLabel }: BrandImagePro
       src={src}
       alt={alt}
       draggable={false}
+      style={opticalHeightStyle}
       className={className}
       onError={() => setFailed(true)}
     />

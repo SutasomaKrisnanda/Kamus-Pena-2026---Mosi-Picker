@@ -8,30 +8,8 @@ import {
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { padNumber } from '../utils/format';
+import { EVENT_LOGOS } from '../data/eventLogos';
 import { BrandImage, EventBadge } from './BrandLogo';
-
-const HEADER_LOGOS = [
-  {
-    src: '/assets/logo-undiksha.png',
-    alt: 'Universitas Pendidikan Ganesha',
-    label: 'UNDIKSHA',
-  },
-  {
-    src: '/assets/logo-hermestha.png',
-    alt: 'BSO Ilmiah FK Undiksha Hermestha',
-    label: 'HERMESTHA',
-  },
-  {
-    src: '/assets/logo-diktisaintek.png',
-    alt: 'Diktisaintek Berdampak',
-    label: 'DIKTISAINTEK',
-  },
-  {
-    src: '/assets/logo-kamus-pena-umum.png',
-    alt: 'Kamus Pena',
-    label: 'KAMUS PENA',
-  },
-] as const;
 
 type ToolButtonProps = {
   icon: ReactNode;
@@ -96,20 +74,21 @@ export function AppHeader({
 }: AppHeaderProps) {
   return (
     <header className="relative z-30 shrink-0 border-b border-crimson-dark/15 bg-parchment-light/80 shadow-[0_6px_24px_-18px_rgba(56,4,4,0.55)] backdrop-blur-md">
-      <div className="flex h-[68px] items-center gap-2 px-2.5 sm:h-[74px] sm:gap-3 sm:px-4 xl:h-[86px] xl:gap-4 xl:px-7">
-        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-gold/30 bg-[#FFFDF7]/80 px-2 py-1.5 shadow-sm sm:gap-2.5 sm:px-2.5 xl:gap-3 xl:px-3.5">
-          {HEADER_LOGOS.map((logo) => (
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2.5 py-2 sm:h-[74px] sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0 xl:h-[86px] xl:gap-3 xl:px-5 2xl:gap-4 2xl:px-7">
+        <div className="order-1 mx-auto flex shrink-0 items-center gap-1 rounded-xl border border-gold/30 bg-[#FFFDF7]/80 px-2 py-1 shadow-sm [--logo-h:1.5rem] sm:order-none sm:mx-0 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:[--logo-h:1.75rem] xl:px-3 xl:[--logo-h:2rem] 2xl:gap-2 2xl:px-3.5 2xl:[--logo-h:2.5rem]">
+          {EVENT_LOGOS.map((logo) => (
             <BrandImage
               key={logo.src}
               src={logo.src}
               alt={logo.alt}
               fallbackLabel={logo.label}
-              className="h-6 w-auto object-contain sm:h-7 xl:h-10"
+              heightMultiplier={logo.heightMultiplier}
+              className="h-[var(--logo-h)] w-auto shrink-0 object-contain"
             />
           ))}
         </div>
 
-        <div className="min-w-0 flex-1 text-center">
+        <div className="order-2 min-w-0 basis-full text-center sm:order-none sm:basis-auto sm:flex-1">
           <p className="hidden font-brush text-[clamp(0.8rem,1.2vw,1.2rem)] leading-none text-gold-dark/90 xl:block">
             Kegiatan Musyawarah dan Pengukuhan Ketua Hermestha
           </p>
@@ -123,8 +102,8 @@ export function AppHeader({
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <div className="hidden xl:block">
+        <div className="order-3 mx-auto flex shrink-0 items-center gap-1.5 sm:order-none sm:mx-0">
+          <div className="hidden 2xl:block">
             <EventBadge />
           </div>
 

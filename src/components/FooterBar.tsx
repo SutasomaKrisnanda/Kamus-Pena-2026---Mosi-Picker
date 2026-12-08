@@ -51,7 +51,7 @@ export function FooterBar({ phase }: FooterBarProps) {
             <span className="h-3 w-px bg-gold/30" />
             <span className="inline-flex items-center gap-1.5">
               <kbd className="keycap">Enter</kbd>
-              Lanjut
+              Mulai Timer
             </span>
           </>
         )}

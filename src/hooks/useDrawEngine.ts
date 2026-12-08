@@ -6,6 +6,7 @@ import {
   createDefaultDrawData,
   createDefaultMotions,
 } from '../data/defaultMotions';
+import { getCandidateOrder } from '../data/segment3';
 import type { DrawData, Motion, Phase, RevealStage } from '../types';
 import { soundEngine } from '../utils/audio';
 import { secureRandomInt } from '../utils/rng';
@@ -101,6 +102,9 @@ export function useDrawEngine() {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [winnerId, setWinnerId] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
+
+  const roundNumber = Math.min(data.history.length + 1, TOTAL_MOTIONS);
+  const turnOrder = getCandidateOrder(roundNumber);
 
   const timersRef = useRef<number[]>([]);
   const busyRef = useRef(false);
@@ -239,8 +243,20 @@ export function useDrawEngine() {
     advance();
   }, [clearTimers, data.remaining, schedule]);
 
+  const beginTurns = useCallback(() => {
+    if (phase !== 'reveal' || !revealReady || winnerId === null || closingRef.current) {
+      return;
+    }
+
+    soundEngine.click();
+    setPhase('turn1');
+    setAnnouncement(
+      `Moderator selesai membaca mosi. Giliran pertama: ${turnOrder[0] === 1 ? 'calon nomor urut 1' : 'calon nomor urut 2'}.`,
+    );
+  }, [phase, revealReady, turnOrder, winnerId]);
+
   const finishRound = useCallback(() => {
-    if (phase !== 'reveal' || winnerId === null || closingRef.current) {
+    if (phase !== 'turn2' || winnerId === null || closingRef.current) {
       return;
     }
 
@@ -280,6 +296,58 @@ export function useDrawEngine() {
 
     timersRef.current.push(timer);
   }, [data.remaining, phase, winnerId]);
+
+  const nextTurn = useCallback(() => {
+    if (closingRef.current) {
+      return;
+    }
+
+    if (phase === 'turn1') {
+      soundEngine.click();
+      setPhase('turn2');
+      setAnnouncement(
+        `Giliran kedua: ${turnOrder[1] === 1 ? 'calon nomor urut 1' : 'calon nomor urut 2'}. Timer 2 menit siap.`,
+      );
+      return;
+    }
+
+    if (phase === 'turn2') {
+      finishRound();
+    }
+  }, [finishRound, phase, turnOrder]);
+
+  const previousTurn = useCallback(() => {
+    if (closingRef.current) {
+      return;
+    }
+
+    if (phase === 'turn2') {
+      soundEngine.click();
+      setPhase('turn1');
+      setAnnouncement(
+        `Kembali ke giliran pertama: ${turnOrder[0] === 1 ? 'calon nomor urut 1' : 'calon nomor urut 2'}. Timer siap.`,
+      );
+      return;
+    }
+
+    if (phase === 'turn1') {
+      soundEngine.click();
+      setPhase('reveal');
+      setRevealReady(true);
+      setAnnouncement('Kembali ke teks mosi.');
+    }
+  }, [phase, turnOrder]);
+
+  const backToModerator = useCallback(() => {
+    if (closingRef.current || (phase !== 'turn1' && phase !== 'turn2')) {
+      return;
+    }
+
+    soundEngine.click();
+    setPhase('reveal');
+    setRevealReady(true);
+    setAnnouncement('Tampilan timer ditutup. Kembali ke teks mosi.');
+  }, [phase]);
 
   const resetDraw = useCallback(() => {
     runRef.current += 1;
@@ -328,9 +396,13 @@ export function useDrawEngine() {
     }
   }, [data.muted]);
 
-  const isBusy = phase === 'spinning' || phase === 'winnerFlash' || phase === 'reveal';
+  const isBusy =
+    phase === 'spinning' ||
+    phase === 'winnerFlash' ||
+    phase === 'reveal' ||
+    phase === 'turn1' ||
+    phase === 'turn2';
   const selectedMotion = data.motions.find((motion) => motion.id === winnerId);
-  const roundNumber = Math.min(data.history.length + 1, TOTAL_MOTIONS);
 
   return {
     motions: data.motions,
@@ -345,12 +417,17 @@ export function useDrawEngine() {
     winnerId,
     selectedMotion,
     roundNumber,
+    turnOrder,
     isBusy,
     canStart: phase === 'idle' && data.remaining.length > 0,
     canEdit: !isBusy,
     canReset: data.history.length > 0 && !isBusy,
     announcement,
     startDraw,
+    beginTurns,
+    nextTurn,
+    previousTurn,
+    backToModerator,
     finishRound,
     resetDraw,
     saveMotions,

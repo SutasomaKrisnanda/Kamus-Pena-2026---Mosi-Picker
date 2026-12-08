@@ -165,6 +165,24 @@ class SoundEngine {
     this.playChime(now + 0.9, 587.33, 1.8, 0.035);
   }
 
+  bell(): void {
+    if (this.muted) {
+      return;
+    }
+
+    const context = this.ensureContext();
+    if (!context) {
+      return;
+    }
+
+    const now = context.currentTime + 0.02;
+
+    this.playChime(now, 987.77, 0.8, 0.075);
+    this.playChime(now + 0.18, 783.99, 0.95, 0.068);
+    this.playChime(now + 0.4, 523.25, 1.45, 0.058);
+    this.playChime(now + 0.4, 261.63, 1.55, 0.038);
+  }
+
   private ensureContext(): AudioContext | null {
     if (this.context) {
       return this.context;
